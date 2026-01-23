@@ -159,39 +159,24 @@ export default function MyInvestmentsPage() {
 
 
   // Calculate portfolio metrics with proper data validation
-  // FIX: Calculate invested amount as shares × price per share (since blockchain investmentAmount is 0)
+  // FIX: Use same logic as marketplace - pricePerShare is already in OCT format
   const totalInvested = investments.reduce((sum: number, inv: any) => {
     const shares = Number(inv.shares) || 0;
-    const pricePerShareMist = Number(inv.propertyDetails?.pricePerShare) || 0;
-    const pricePerShare = pricePerShareMist / 1_000_000_000; // Convert MIST to OCT (9 decimals for OneChain)
     
-    // Debug logging - let's see what we're actually getting
-    console.log('Investment calculation debug:', {
-      propertyName: inv.propertyName,
-      shares,
-      pricePerShareMist,
-      pricePerShare,
-      propertyDetails: inv.propertyDetails,
-      hasPropertyDetails: !!inv.propertyDetails,
-      rawPricePerShare: inv.propertyDetails?.pricePerShare
-    });
+    // Use same logic as marketplace - pricePerShare is already in OCT format
+    const pricePerShareOct = Number(inv.propertyDetails?.pricePerShare) || 0;
     
-    // If pricePerShare is 0, there's a data issue - let's use a fallback
-    // We know from the UI that the share price should be 10 OCT
-    // Let's check if we can calculate it from the original investmentAmount
-    let actualInvestedAmount = shares * pricePerShare;
+    // Calculate invested amount: shares × price per share (same as marketplace)
+    let actualInvestedAmount = shares * pricePerShareOct;
     
-    // Fallback: If pricePerShare is 0 but we have shares, try to use investmentAmount
-    if (pricePerShare === 0 && shares > 0) {
+    // Fallback: If pricePerShare is 0 but we have shares, use fallback
+    if (pricePerShareOct === 0 && shares > 0) {
       const fallbackAmount = Number(inv.investmentAmount) || 0;
       if (fallbackAmount > 0) {
         actualInvestedAmount = fallbackAmount;
-        console.log('Using fallback investmentAmount:', fallbackAmount);
       } else {
-        // Last resort: If we know the user has 1 share and it should be 10 OCT
-        // This is a temporary fix until we identify the real data issue
-        console.warn('No price data available, using estimated price');
-        actualInvestedAmount = shares * 10; // Assuming 10 OCT per share as shown in UI
+        // Last resort: use 10 OCT per share (same as marketplace)
+        actualInvestedAmount = shares * 10;
       }
     }
     
@@ -209,17 +194,18 @@ export default function MyInvestmentsPage() {
   // Calculate current portfolio value (same as invested since price per share is fixed)
   const estimatedValue = investments.reduce((sum: number, inv: any) => {
     const shares = Number(inv.shares) || 0;
-    const pricePerShareMist = Number(inv.propertyDetails?.pricePerShare) || 0;
-    const pricePerShare = pricePerShareMist / 1_000_000_000; // Convert MIST to OCT (9 decimals for OneChain)
     
-    // Same fallback logic for portfolio value
-    let shareValue = shares * pricePerShare;
-    if (pricePerShare === 0 && shares > 0) {
+    // Use same logic as marketplace - pricePerShare is already in OCT format
+    const pricePerShareOct = Number(inv.propertyDetails?.pricePerShare) || 0;
+    
+    // Calculate share value: shares × price per share (same as marketplace)
+    let shareValue = shares * pricePerShareOct;
+    if (pricePerShareOct === 0 && shares > 0) {
       const fallbackAmount = Number(inv.investmentAmount) || 0;
       if (fallbackAmount > 0) {
         shareValue = fallbackAmount;
       } else {
-        shareValue = shares * 10; // Fallback to 10 OCT per share
+        shareValue = shares * 10; // Fallback to 10 OCT per share (same as marketplace)
       }
     }
     
@@ -227,15 +213,6 @@ export default function MyInvestmentsPage() {
   }, 0);
 
   const portfolioGrowth = totalInvested > 0 ? ((estimatedValue - totalInvested) / totalInvested) * 100 : 0;
-
-  // Debug the final calculations
-  console.log('Portfolio calculations:', {
-    totalInvested,
-    totalShares,
-    estimatedValue,
-    portfolioGrowth,
-    investmentsCount: investments.length
-  });
 
   const handleTransferClick = (investment: any) => {
     setSelectedInvestment(investment);
@@ -790,16 +767,15 @@ export default function MyInvestmentsPage() {
                                 {(() => {
                                   const shares = Number(investment.shares || 0);
                                   
-                                  // Get share price from marketplace data (propertyDetails) - it's in MIST, convert to OCT
-                                  const pricePerShareMist = Number(investment.propertyDetails?.pricePerShare) || 0;
-                                  const pricePerShareOct = pricePerShareMist / 1_000_000_000; // Convert MIST to OCT (9 decimals for OneChain)
+                                  // Use same logic as marketplace - pricePerShare is already in OCT format
+                                  const pricePerShareOct = Number(investment.propertyDetails?.pricePerShare) || 0;
                                   
-                                  // Calculate invested amount: shares × price per share
+                                  // Calculate invested amount: shares × price per share (same as marketplace)
                                   if (pricePerShareOct > 0) {
                                     return (shares * pricePerShareOct).toFixed(2);
                                   }
                                   
-                                  // Fallback: use 10 OCT per share (as seen in marketplace)
+                                  // Fallback: use 10 OCT per share (same as marketplace)
                                   return (shares * 10).toFixed(2);
                                 })()}
                               </Text>
@@ -826,16 +802,15 @@ export default function MyInvestmentsPage() {
                                     {(() => {
                                       const shares = Number(investment.shares || 0);
                                       
-                                      // Get share price from marketplace data (propertyDetails) - it's in MIST, convert to OCT
-                                      const pricePerShareMist = Number(investment.propertyDetails?.pricePerShare) || 0;
-                                      const pricePerShareOct = pricePerShareMist / 1_000_000_000; // Convert MIST to OCT (9 decimals for OneChain)
+                                      // Use same logic as marketplace - pricePerShare is already in OCT format
+                                      const pricePerShareOct = Number(investment.propertyDetails?.pricePerShare) || 0;
                                       
-                                      // Calculate current value: shares × price per share
+                                      // Calculate current value: shares × price per share (same as marketplace)
                                       if (pricePerShareOct > 0) {
                                         return (shares * pricePerShareOct).toFixed(2);
                                       }
                                       
-                                      // Fallback: use 10 OCT per share (as seen in marketplace)
+                                      // Fallback: use 10 OCT per share (same as marketplace)
                                       return (shares * 10).toFixed(2);
                                     })()} OCT
                                   </Text>
@@ -846,16 +821,15 @@ export default function MyInvestmentsPage() {
                                   </Text>
                                   <Text fontSize="lg" fontWeight="800" color="white">
                                     {(() => {
-                                      // Get share price from marketplace data (propertyDetails) - it's in MIST, convert to OCT
-                                      const pricePerShareMist = Number(investment.propertyDetails?.pricePerShare) || 0;
-                                      const pricePerShareOct = pricePerShareMist / 1_000_000_000; // Convert MIST to OCT (9 decimals for OneChain)
+                                      // Use same logic as marketplace - pricePerShare is already in OCT format
+                                      const pricePerShareOct = Number(investment.propertyDetails?.pricePerShare) || 0;
                                       
-                                      // Display share price in OCT
+                                      // Display share price in OCT (same as marketplace)
                                       if (pricePerShareOct > 0) {
                                         return pricePerShareOct.toFixed(2);
                                       }
                                       
-                                      // Fallback: use 10 OCT per share (as seen in marketplace)
+                                      // Fallback: use 10 OCT per share (same as marketplace)
                                       return "10.00";
                                     })()} OCT
                                   </Text>

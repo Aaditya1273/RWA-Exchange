@@ -78,7 +78,7 @@ export function SideMenu() {
                     <HStack justify="space-between">
                       <Text fontSize="sm">Network:</Text>
                       <Badge colorScheme="blue" variant="solid">
-                        Sui Testnet
+                        OneChain Testnet
                       </Badge>
                     </HStack>
                   </VStack>
