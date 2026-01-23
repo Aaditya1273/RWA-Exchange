@@ -113,5 +113,15 @@ export function parseBlockchainTimestamp(timestamp: any): Date | null {
  */
 export function formatBlockchainTimestamp(timestamp: any, fallback: string = "Recent"): string {
   const date = parseBlockchainTimestamp(timestamp);
-  return date ? date.toLocaleDateString() : fallback;
+  if (date) {
+    // Check if the date is reasonable (not too far in the past or future)
+    const now = new Date();
+    const oneYearAgo = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
+    const oneYearFromNow = new Date(now.getFullYear() + 1, now.getMonth(), now.getDate());
+    
+    if (date >= oneYearAgo && date <= oneYearFromNow) {
+      return date.toLocaleDateString();
+    }
+  }
+  return fallback;
 }
