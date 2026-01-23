@@ -46,7 +46,7 @@ import { FiTrendingUp } from "react-icons/fi";
 import { useDappKit } from "@/hooks/useDappKit";
 import { propertyContractService } from "@/services/propertyContract";
 import { logger } from "@/utils/secureLogger";
-import { mistToOct, calculateInvestmentAmount, formatMistAsOct } from "@/utils/conversion";
+import { mistToOct, calculateInvestmentAmount, formatMistAsOct, formatBlockchainTimestamp } from "@/utils/conversion";
 
 
 // Helper function to get property images
@@ -691,7 +691,7 @@ export default function MyInvestmentsPage() {
                           <HStack spacing={1}>
                             <Icon as={FaCalendarAlt} boxSize={3} />
                             <Text fontSize="xs" fontWeight="600">
-                              {investment.timestamp ? new Date(investment.timestamp).toLocaleDateString() : "Recent"}
+                              {formatBlockchainTimestamp(investment.timestamp, "Recent")}
                             </Text>
                           </HStack>
                         </Box>

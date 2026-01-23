@@ -63,3 +63,55 @@ export function calculateInvestmentAmount(shares: number, pricePerShareMist: num
   const pricePerShareOct = mistToOct(pricePerShareMist);
   return shares * pricePerShareOct;
 }
+
+/**
+ * Parse blockchain timestamp to JavaScript Date
+ * @param timestamp Timestamp from blockchain (can be string or number)
+ * @returns Date object or null if invalid
+ */
+export function parseBlockchainTimestamp(timestamp: any): Date | null {
+  if (!timestamp) return null;
+  
+  try {
+    let date: Date;
+    
+    // If it's a number, treat it as milliseconds since epoch
+    if (typeof timestamp === 'number') {
+      date = new Date(timestamp);
+    }
+    // If it's a string that looks like a number, convert it
+    else if (typeof timestamp === 'string' && /^\d+$/.test(timestamp)) {
+      const numTimestamp = parseInt(timestamp);
+      // If it's in seconds (10 digits), convert to milliseconds
+      // If it's in milliseconds (13 digits), use as-is
+      date = numTimestamp < 10000000000 
+        ? new Date(numTimestamp * 1000) 
+        : new Date(numTimestamp);
+    }
+    // Try to parse as-is
+    else {
+      date = new Date(timestamp);
+    }
+    
+    // Check if date is valid
+    if (isNaN(date.getTime())) {
+      return null;
+    }
+    
+    return date;
+  } catch (error) {
+    console.warn('Error parsing blockchain timestamp:', timestamp, error);
+    return null;
+  }
+}
+
+/**
+ * Format blockchain timestamp for display
+ * @param timestamp Timestamp from blockchain
+ * @param fallback Fallback text if timestamp is invalid
+ * @returns Formatted date string
+ */
+export function formatBlockchainTimestamp(timestamp: any, fallback: string = "Recent"): string {
+  const date = parseBlockchainTimestamp(timestamp);
+  return date ? date.toLocaleDateString() : fallback;
+}
