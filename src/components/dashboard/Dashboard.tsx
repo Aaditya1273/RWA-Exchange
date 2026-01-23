@@ -178,26 +178,25 @@ export default function Dashboard() {
       console.log('Dashboard: Received investments:', userInvestments.length);
       console.log('Dashboard: First investment sample:', userInvestments[0]);
       
-      // Quick test: calculate total using same logic as portfolio
+      // Quick test: calculate total using same logic as marketplace
       const quickTotal = userInvestments.reduce((sum: number, inv: any) => {
         const shares = Number(inv.shares) || 0;
-        const pricePerShareMist = Number(inv.propertyDetails?.pricePerShare) || 0;
-        const pricePerShare = pricePerShareMist / 1_000_000_000;
         
-        let amount = shares * pricePerShare;
-        if (pricePerShare === 0 && shares > 0) {
+        // Use same logic as marketplace - pricePerShare is already in OCT format
+        const pricePerShareOct = Number(inv.propertyDetails?.pricePerShare) || 0;
+        
+        let amount = shares * pricePerShareOct;
+        if (pricePerShareOct === 0 && shares > 0) {
           const fallback = Number(inv.investmentAmount) || 0;
           if (fallback > 0) {
             amount = fallback;
           } else {
-            amount = shares * 10; // Same fallback as portfolio
+            amount = shares * 10; // Same fallback as marketplace
           }
         }
         return sum + amount;
       }, 0);
       
-      console.log('Dashboard: Quick total calculation:', quickTotal);
-
       // Use secure logging to avoid exposing sensitive data
       logger.investment('Dashboard loading investments', { count: userInvestments.length });
 
@@ -217,33 +216,20 @@ export default function Dashboard() {
         const yieldStr = propertyDetails?.rentalYield || propertyDetails?.yield || propertyDetails?.expectedYield || '0';
         const yield_ = parseFloat(yieldStr.toString().replace('%', '')) || 0;
 
-        // EXACT SAME CALCULATION AS PORTFOLIO PAGE
-        const pricePerShareMist = Number(propertyDetails?.pricePerShare) || 0;
-        const pricePerShare = pricePerShareMist / 1_000_000_000; // Convert MIST to OCT (9 decimals for OneChain)
+        // Use same logic as marketplace - pricePerShare is already in OCT format
+        const pricePerShareOct = Number(propertyDetails?.pricePerShare) || 0;
         
-        console.log('Dashboard investment calculation debug:', {
-          propertyName: investment.propertyName,
-          sharesOwned,
-          pricePerShareMist,
-          pricePerShare,
-          propertyDetails: investment.propertyDetails,
-          hasPropertyDetails: !!investment.propertyDetails,
-          rawPricePerShare: investment.propertyDetails?.pricePerShare
-        });
-        
-        // Use EXACT same fallback logic as portfolio page
-        let currentValue = sharesOwned * pricePerShare;
+        // Use same fallback logic as marketplace and portfolio
+        let currentValue = sharesOwned * pricePerShareOct;
         
         // Fallback: If pricePerShare is 0 but we have shares, try to use investmentAmount
-        if (pricePerShare === 0 && sharesOwned > 0) {
+        if (pricePerShareOct === 0 && sharesOwned > 0) {
           const fallbackAmount = Number(investmentAmount) || 0;
           if (fallbackAmount > 0) {
             currentValue = fallbackAmount;
-            console.log('Dashboard using fallback investmentAmount:', fallbackAmount);
           } else {
-            // Last resort: estimated price (same as portfolio page)
-            console.warn('Dashboard: No price data available, using estimated price');
-            currentValue = sharesOwned * 10; // Assuming 10 OCT per share as shown in UI
+            // Last resort: estimated price (same as marketplace and portfolio)
+            currentValue = sharesOwned * 10; // Same as marketplace fallback
           }
         }
 
@@ -831,7 +817,7 @@ function InvestmentCard({ investment, index }: { investment: any; index: number 
                 Investment
               </Text>
               <Text fontSize="lg" fontWeight="800" color="green.600" fontFamily="Outfit">
-                {investment.investmentAmount?.toFixed(2)} OCT
+                {investment.currentValue?.toFixed(2)} OCT
               </Text>
             </Flex>
           </VStack>
