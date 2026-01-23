@@ -390,13 +390,6 @@ export default function CollectionPage() {
                             // If pricePerShare is already in OCT format (like the modal expects)
                             const priceInOCT = item.pricePerShare || 0;
                             
-                            console.log(`💰 Card price for ${item.name}:`, {
-                              pricePerShare: item.pricePerShare,
-                              priceInOCT,
-                              totalValue: item.totalValue,
-                              totalShares: item.totalShares
-                            });
-                            
                             // If we have valid price data, use it directly (same as InvestmentModal)
                             if (priceInOCT > 0) {
                               return priceInOCT.toFixed(2);
